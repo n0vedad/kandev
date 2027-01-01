@@ -7,9 +7,11 @@ import { useAppStore } from "@/components/state-provider";
 import { useDockviewStore } from "@/lib/state/dockview-store";
 import { isEnvironmentApplyPending } from "@/lib/state/slices/ui/environment-apply-actions";
 import {
+  canReloadEnvironment,
   chatFreshnessNoticeMode,
   LOADING_PENDING,
 } from "@/components/task/environment/environment-pending";
+import { EnvironmentReloadButton } from "@/components/task/environment/environment-reload-button";
 import { isTerminalSessionState } from "@/lib/ws/handlers/session-selection";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import { useTaskEnvironmentSetup } from "@/components/task/environment-setup/use-environment-setup-task";
@@ -61,6 +63,10 @@ function TaskEnvironmentChatNotice({ sessionId }: { sessionId: string | null }) 
   );
   const mode = chatFreshnessNoticeMode(pending, fallbackPending);
   if (mode === "none") return null;
+  const reloadable = canReloadEnvironment(pending);
+  // A recheck keeps the text of the verified warning, so that it does not change for a moment.
+  const verified = mode === "pending" || (mode === "unverified" && pending.status === "loading");
+  const copy = verified && reloadable ? "task:envPanelChatReloadNotice" : CHAT_NOTICE_COPY[mode];
 
   return (
     <div
@@ -69,8 +75,11 @@ function TaskEnvironmentChatNotice({ sessionId }: { sessionId: string | null }) 
       data-testid="env-chat-warning"
       data-state={mode}
     >
-      <span className="min-w-0 flex-1 max-md:basis-full">{t(CHAT_NOTICE_COPY[mode])}</span>
+      <span className="min-w-0 flex-1 max-md:basis-full">{t(copy)}</span>
       <span className="ml-auto flex items-center gap-1">
+        {reloadable && session && (
+          <EnvironmentReloadButton session={session} className={NOTICE_ACTION_CLASS} />
+        )}
         <Button
           type="button"
           variant="link"

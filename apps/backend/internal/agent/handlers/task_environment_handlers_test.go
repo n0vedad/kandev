@@ -46,6 +46,7 @@ type fakeTaskEnvironmentReader struct {
 	noEnvironment bool
 	// inheritedEnvironmentID binds the session to an environment another task owns.
 	inheritedEnvironmentID string
+	executorType           models.ExecutorType
 }
 
 func (r fakeTaskEnvironmentReader) GetSessionTaskEnvironment(_ context.Context, session *models.TaskSession) (*models.TaskEnvironment, error) {
@@ -55,7 +56,11 @@ func (r fakeTaskEnvironmentReader) GetSessionTaskEnvironment(_ context.Context, 
 	if r.noEnvironment {
 		return nil, nil
 	}
-	return &models.TaskEnvironment{ID: "env-1", TaskID: session.TaskID, ExecutorType: string(models.ExecutorTypeLocal)}, nil
+	executorType := models.ExecutorTypeLocal
+	if r.executorType != "" {
+		executorType = r.executorType
+	}
+	return &models.TaskEnvironment{ID: "env-1", TaskID: session.TaskID, ExecutorType: string(executorType)}, nil
 }
 
 func (r fakeTaskEnvironmentReader) GetTaskSession(_ context.Context, id string) (*models.TaskSession, error) {
@@ -267,5 +272,24 @@ func TestTaskEnvironmentPendingReportsUntrackedSession(t *testing.T) {
 	}
 	if string(response.Payload) != `{"environment":true,"recorded":false,"untracked":true,"keys":[]}` {
 		t.Fatalf("payload = %s", response.Payload)
+	}
+}
+
+func TestTaskEnvironmentPendingOffersReloadForContainers(t *testing.T) {
+	for executorType, want := range map[models.ExecutorType]bool{
+		models.ExecutorTypeLocalDocker:  true,
+		models.ExecutorTypeRemoteDocker: true,
+		models.ExecutorTypeSSH:          false,
+	} {
+		reader := fakeTaskEnvironmentReader{executorType: executorType}
+		h := NewTaskEnvironmentHandlers(nil, &fakeConflictChecker{recorded: true}, reader, newTestLogger())
+		msg, _ := ws.NewRequest("id", ws.ActionTaskEnvironmentPending, map[string]any{"session_id": "session-1"})
+		response, err := h.wsTaskEnvironmentPending(context.Background(), msg)
+		if err != nil || response.Type != ws.MessageTypeResponse {
+			t.Fatalf("%s: response = %+v, %v", executorType, response, err)
+		}
+		if got := strings.Contains(string(response.Payload), `"reloadable":true`); got != want {
+			t.Fatalf("%s: reloadable = %v, want %v: %s", executorType, got, want, response.Payload)
+		}
 	}
 }

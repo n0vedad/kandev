@@ -42,6 +42,8 @@ export type TaskEnvironmentPending = {
   recorded: boolean;
   /** No usable baseline for the current execution; only a new launch can track it. */
   untracked: boolean;
+  /** Restarting the agent delivers current values and keeps the task environment. */
+  reloadable?: boolean;
   keys: TaskEnvironmentKeyChange[];
 };
 

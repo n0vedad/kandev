@@ -1,6 +1,9 @@
 package environment
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // Provider policy modes. Each mirrors one provider-credential filter that a
 // launch applies to its definitions before resolution.
@@ -23,6 +26,15 @@ type ProviderPolicy struct {
 	Mode     string   `json:"mode"`
 	Keys     []string `json:"keys,omitempty"`
 	Prefixes []string `json:"prefixes,omitempty"`
+}
+
+// Equal reports whether both policies filter alike. Storage does not keep the
+// difference between an empty and a missing list.
+func (p *ProviderPolicy) Equal(other *ProviderPolicy) bool {
+	if p == nil || other == nil {
+		return p == other
+	}
+	return p.Mode == other.Mode && slices.Equal(p.Keys, other.Keys) && slices.Equal(p.Prefixes, other.Prefixes)
 }
 
 // Apply returns definitions filtered as the policy's launch filtered them. A

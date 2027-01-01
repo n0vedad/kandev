@@ -214,8 +214,11 @@ type taskEnvironmentPendingResponse struct {
 	Recorded    bool `json:"recorded"`
 	// Untracked is true when the session has no usable baseline for its
 	// current execution; only a new launch can start tracking it.
-	Untracked bool                        `json:"untracked,omitempty"`
-	Keys      []taskEnvironmentPendingKey `json:"keys"`
+	Untracked bool `json:"untracked,omitempty"`
+	// Reloadable is true when restarting the agent delivers current values and
+	// keeps the task environment.
+	Reloadable bool                        `json:"reloadable,omitempty"`
+	Keys       []taskEnvironmentPendingKey `json:"keys"`
 }
 
 // wsTaskEnvironmentPending reports keys whose definitions changed since the
@@ -279,7 +282,8 @@ func (h *TaskEnvironmentHandlers) wsTaskEnvironmentPending(ctx context.Context, 
 	}
 	response := taskEnvironmentPendingResponse{
 		Environment: true, Recorded: pending.Recorded, Untracked: pending.Untracked,
-		Keys: make([]taskEnvironmentPendingKey, 0, len(pending.Changes)),
+		Reloadable: agentruntime.ReloadsEnvironmentOnRestart(executorType),
+		Keys:       make([]taskEnvironmentPendingKey, 0, len(pending.Changes)),
 	}
 	for _, change := range pending.Changes {
 		response.Keys = append(response.Keys, taskEnvironmentPendingKey{Key: change.Key, Change: change.Change, Cause: change.Cause})

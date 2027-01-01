@@ -52,6 +52,12 @@ export function chatFreshnessNoticeMode(
   return "none";
 }
 
+/** A restart delivers added and changed values, but cannot unset a removed key. */
+export function canReloadEnvironment(state: PendingState): boolean {
+  if (!state.reloadable) return false;
+  return state.keys.length === 0 || state.keys.some((key) => key.change !== "removed");
+}
+
 /** Added and changed keys have rows; removed keys are represented only in the notice. */
 export function markedPendingKeys(state: PendingState): Set<string> {
   if (!hasRecord(state)) return new Set();

@@ -106,6 +106,36 @@ describe("task environment freshness query", () => {
   });
 });
 
+describe("task environment freshness recheck", () => {
+  it("keeps a verified warning reloadable until the next answer", async () => {
+    const recheck = deferred<unknown>();
+    const answer = {
+      environment: true,
+      recorded: true,
+      reloadable: true,
+      keys: [{ key: "API_URL", change: "changed", cause: "secret" }],
+    };
+    const request = vi.fn().mockResolvedValueOnce(answer).mockReturnValueOnce(recheck.promise);
+    const { client } = makeClient(request);
+    const store = sessionStore();
+    setWebSocketClient(client);
+    const stop = observeTaskEnvironmentFreshness(store, "s-1", true);
+    await settle();
+
+    void retryTaskEnvironmentFreshness(store, "s-1");
+    expect(store.getState().environmentFreshnessBySession["s-1"]).toMatchObject({
+      status: "loading",
+      reloadable: true,
+      keys: answer.keys,
+    });
+
+    recheck.resolve({ environment: true, recorded: true, keys: [] });
+    await settle();
+    expect(store.getState().environmentFreshnessBySession["s-1"]?.reloadable).toBeUndefined();
+    stop();
+  });
+});
+
 describe("task environment freshness recovery", () => {
   it("discards a request invalidated by a new execution and publishes the follow-up only", async () => {
     const oldResponse = deferred<unknown>();
