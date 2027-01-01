@@ -545,6 +545,9 @@ func (a *Adapter) handleQueuedACPUpdate(
 			handled = true
 		}
 		if n.Update.UsageUpdate != nil {
+			if event != nil {
+				event.AccountLimits = shared.ClaudeAccountLimits(n.Update.UsageUpdate.Meta, time.Now())
+			}
 			lifecycleEvent := usageLifecycleEvent(
 				sessionID,
 				n.Update.UsageUpdate.Meta,

@@ -88,6 +88,9 @@ type Manager struct {
 	// - Scratch workspaces for repo-less tasks at <root>/tasks/<workspaceID>/<taskID>
 	dataDir string
 
+	// accountLimitsMu orders the writes of saveAccountLimits.
+	accountLimitsMu sync.Mutex
+
 	// ExecutorRegistry manages multiple runtimes (Docker, Standalone, etc.)
 	// Each task can select its runtime based on executor type.
 	executorRegistry *ExecutorRegistry

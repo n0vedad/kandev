@@ -1588,6 +1588,7 @@ func (m *Manager) handleErrorEventWithInitialPromptReservation(
 // handleContextWindowEvent processes the "context_window" agent event: logs and publishes it.
 // Returns true because no further stream publishing is needed.
 func (m *Manager) handleContextWindowEvent(execution *AgentExecution, event agentctl.AgentEvent) {
+	m.saveAccountLimits(execution, event.AccountLimits)
 	m.logger.Debug("context window update received",
 		zap.String("execution_id", execution.ID),
 		zap.Int64("size", event.ContextWindowSize),

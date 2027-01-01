@@ -686,6 +686,10 @@ type AgentEvent struct {
 	// integration plugin rather than a native ACP usage report.
 	ContextWindowPlugin bool `json:"context_window_plugin,omitempty"`
 
+	// AccountLimits carries the limits of the account the agent is logged in
+	// with, when the provider reported them with this context reading.
+	AccountLimits *AccountLimits `json:"account_limits,omitempty"`
+
 	// --- Available commands fields (for "available_commands" type) ---
 
 	// AvailableCommands contains the slash commands available from the agent.
