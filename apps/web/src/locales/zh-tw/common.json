@@ -294,6 +294,8 @@
   "notificationPermissionTitle": "代理程式需要權限",
   "notificationSessionFailedBody": "代理程式工作階段因錯誤而結束。",
   "notificationSessionFailedTitle": "代理程式工作階段失敗",
+  "notificationAgentStoppedBody": "代理程式已停止工作。",
+  "notificationAgentStoppedTitle": "代理程式已停止工作",
   "notificationTurnFinishedBody": "代理程式完成了一輪。",
   "notificationTurnFinishedTitle": "代理程式本輪已完成",
   "notInstalled": "未安裝",

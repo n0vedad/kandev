@@ -546,6 +546,8 @@
   "notificationEventOfficeInboxItem": "办公室收件箱项目",
   "notificationEventOfficeInboxItemDescription": "有新的收件箱项目需要你处理时通知。",
   "notificationEventToggle": "{{event}}（{{name}}）",
+  "notificationEventAgentStopped": "智能体已停止工作",
+  "notificationEventAgentStoppedDescription": "当智能体已停止且没有后台作业在运行，或运行中的作业超过等待时间时，通知一次。",
   "notificationEventTurnFinished": "智能体回合已完成",
   "notificationEventTurnFinishedDescription": "每个智能体回合完成后通知。",
   "notificationEventUpdateAvailable": "Kandev 有可用更新",

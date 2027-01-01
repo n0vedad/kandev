@@ -304,6 +304,8 @@
   "notificationPermissionTitle": "L'agent a besoin d'une autorisation",
   "notificationSessionFailedBody": "La session de l'agent s'est terminée par une erreur.",
   "notificationSessionFailedTitle": "Échec de la session de l'agent",
+  "notificationAgentStoppedBody": "L'agent a cessé de travailler.",
+  "notificationAgentStoppedTitle": "L'agent a cessé de travailler",
   "notificationTurnFinishedBody": "L'agent a terminé un tour.",
   "notificationTurnFinishedTitle": "Tour de l'agent terminé",
   "notInstalled": "Non installé",

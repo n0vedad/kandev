@@ -543,6 +543,8 @@
   "notificationEventOfficeInboxItem": "오피스 받은 편지함 항목",
   "notificationEventOfficeInboxItemDescription": "새 받은 편지함 항목이 처리를 기다릴 때 알립니다.",
   "notificationEventToggle": "{{name}}의 {{event}}",
+  "notificationEventAgentStopped": "에이전트 작업 중지됨",
+  "notificationEventAgentStoppedDescription": "에이전트가 중지되고 실행 중인 백그라운드 작업이 없거나 실행 중인 작업이 대기 시간을 초과하면 한 번 알립니다.",
   "notificationEventTurnFinished": "에이전트 턴 완료됨",
   "notificationEventTurnFinishedDescription": "에이전트 턴이 완료될 때마다 알립니다.",
   "notificationEventUpdateAvailable": "Kandev 업데이트 사용 가능",

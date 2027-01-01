@@ -543,6 +543,8 @@
   "notificationEventOfficeInboxItem": "Ōƒƒĩćē ĩńƀōx ĩţēḿ",
   "notificationEventOfficeInboxItemDescription": "Ńōţĩƒŷ ŵĥēń à ńēŵ ĩńƀōx ĩţēḿ ńēēďś ŷōũŕ àţţēńţĩōń.",
   "notificationEventToggle": "{{event}} ƒōŕ {{name}}",
+  "notificationEventAgentStopped": "Àĝēńţ śţōƥƥēď ŵōŕķĩńĝ",
+  "notificationEventAgentStoppedDescription": "Ńōţĩƒŷ ōńćē ŵĥēń ţĥē àĝēńţ ĥàś śţōƥƥēď àńď ńō ƀàćķĝŕōũńď ĵōƀ ĩś ŕũńńĩńĝ, ōŕ ŵĥēń à ŕũńńĩńĝ ĵōƀ ēxćēēďś ţĥē ŵàĩţĩńĝ ţĩḿē.",
   "notificationEventTurnFinished": "Àĝēńţ ţũŕń ƒĩńĩśĥēď",
   "notificationEventTurnFinishedDescription": "Ńōţĩƒŷ àƒţēŕ ēàćĥ ćōḿƥĺēţēď àĝēńţ ţũŕń.",
   "notificationEventUpdateAvailable": "Ķàńďēv ũƥďàţē àvàĩĺàƀĺē",

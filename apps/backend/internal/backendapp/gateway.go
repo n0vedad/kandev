@@ -485,6 +485,12 @@ func provideGateway(
 	notificationCtrl := notificationcontroller.NewController(notificationSvc)
 	if eventBus != nil {
 		subscribeSessionAttentionNotifications(eventBus, notificationSvc, log)
+		if taskRepo != nil {
+			watcher := subscribeAgentStoppedNotifications(eventBus, notificationSvc, taskRepo, notificationSettings.AgentStoppedMaxWait, log)
+			if registerCleanup != nil {
+				registerCleanup(func() error { watcher.Close(); return nil })
+			}
+		}
 		_, err = eventBus.Subscribe(events.TurnCompleted, func(ctx context.Context, event *bus.Event) error {
 			data, ok := event.Data.(map[string]interface{})
 			if !ok {

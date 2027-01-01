@@ -543,6 +543,8 @@
   "notificationEventOfficeInboxItem": "Office inbox item",
   "notificationEventOfficeInboxItemDescription": "Notify when a new inbox item needs your attention.",
   "notificationEventToggle": "{{event}} for {{name}}",
+  "notificationEventAgentStopped": "Agent stopped working",
+  "notificationEventAgentStoppedDescription": "Notify once when the agent has stopped and no background job is running, or when a running job exceeds the waiting time.",
   "notificationEventTurnFinished": "Agent turn finished",
   "notificationEventTurnFinishedDescription": "Notify after each completed agent turn.",
   "notificationEventUpdateAvailable": "Kandev update available",

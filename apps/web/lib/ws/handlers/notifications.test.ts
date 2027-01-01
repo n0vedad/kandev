@@ -4,6 +4,7 @@ import type { AppState } from "@/lib/state/store";
 import {
   NOTIFICATION_EVENT_OFFICE_INBOX_ITEM,
   NOTIFICATION_EVENT_SESSION_CLARIFICATION_REQUESTED,
+  NOTIFICATION_EVENT_SESSION_AGENT_STOPPED,
   NOTIFICATION_EVENT_SESSION_FAILED,
   NOTIFICATION_EVENT_SESSION_PERMISSION_REQUESTED,
   NOTIFICATION_EVENT_SESSION_TURN_FINISHED,
@@ -59,6 +60,7 @@ const ATTENTION_CASES = [
 ] as const;
 type SemanticNotificationMessage =
   | BackendMessageMap["session.clarification_requested"]
+  | BackendMessageMap["session.agent_stopped"]
   | BackendMessageMap["session.failed"]
   | BackendMessageMap["session.permission_requested"]
   | BackendMessageMap["session.turn_finished"]
@@ -79,6 +81,7 @@ function makeMessage(
   action:
     | "session.turn_finished"
     | "session.clarification_requested"
+    | "session.agent_stopped"
     | "session.failed"
     | "session.permission_requested"
     | "office.inbox_item" = "session.clarification_requested",
@@ -87,6 +90,7 @@ function makeMessage(
   occurrenceId = "pending-1",
 ):
   | BackendMessageMap["session.clarification_requested"]
+  | BackendMessageMap["session.agent_stopped"]
   | BackendMessageMap["session.failed"]
   | BackendMessageMap["session.permission_requested"]
   | BackendMessageMap["session.turn_finished"]
@@ -110,6 +114,7 @@ function getHandler(
   action:
     | "session.turn_finished"
     | "session.clarification_requested"
+    | "session.agent_stopped"
     | "session.failed"
     | "session.permission_requested"
     | "office.inbox_item" = "session.clarification_requested",
@@ -193,6 +198,15 @@ describe("notification handler registration", () => {
   });
 });
 
+function stubNativeNotifications() {
+  const invoke = vi.fn().mockResolvedValue("shown");
+  (window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+    invoke,
+    transformCallback: vi.fn(),
+  };
+  return invoke;
+}
+
 describe("semantic session notification handlers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -209,11 +223,7 @@ describe("semantic session notification handlers", () => {
   });
 
   it("delegates event deduplication to the native notification command", () => {
-    const invoke = vi.fn().mockResolvedValue("shown");
-    (window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
-      invoke,
-      transformCallback: vi.fn(),
-    };
+    const invoke = stubNativeNotifications();
 
     const handler = getHandler(makeStore());
     handler(makeMessage());
@@ -231,11 +241,7 @@ describe("semantic session notification handlers", () => {
   });
 
   it("preserves failed turn identity and shares terminal failures with the session bridge", () => {
-    const invoke = vi.fn().mockResolvedValue("shown");
-    (window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
-      invoke,
-      transformCallback: vi.fn(),
-    };
+    const invoke = stubNativeNotifications();
 
     const handler = getHandler(makeStore(), NOTIFICATION_EVENT_SESSION_FAILED);
     for (const id of ["session-1:turn_failed:a", "session-1:turn_failed:b", "failure-event-1"]) {
@@ -249,12 +255,19 @@ describe("semantic session notification handlers", () => {
     ]);
   });
 
+  it("identifies an agent stop by its turn", () => {
+    const invoke = stubNativeNotifications();
+
+    const handler = getHandler(makeStore(), NOTIFICATION_EVENT_SESSION_AGENT_STOPPED);
+    handler(makeMessage("turn-1", NOTIFICATION_EVENT_SESSION_AGENT_STOPPED));
+
+    expect(invoke.mock.calls).toEqual([
+      expectedNativeNotificationCall("session.agent_stopped:turn-1"),
+    ]);
+  });
+
   it("sends permission requests through the native notification contract", () => {
-    const invoke = vi.fn().mockResolvedValue("shown");
-    (window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
-      invoke,
-      transformCallback: vi.fn(),
-    };
+    const invoke = stubNativeNotifications();
 
     getHandler(
       makeStore(),

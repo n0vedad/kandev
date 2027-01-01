@@ -548,6 +548,8 @@
   "notificationEventOfficeInboxItem": "Élément de la boîte de réception Office",
   "notificationEventOfficeInboxItemDescription": "Notifier lorsqu'un nouvel élément de la boîte de réception requiert votre attention.",
   "notificationEventToggle": "{{event}} pour {{name}}",
+  "notificationEventAgentStopped": "L'agent a cessé de travailler",
+  "notificationEventAgentStoppedDescription": "Notifier une fois lorsque l'agent s'est arrêté et qu'aucune tâche en arrière-plan n'est en cours, ou lorsqu'une tâche en cours dépasse le délai d'attente.",
   "notificationEventTurnFinished": "Tour d'agent terminé",
   "notificationEventTurnFinishedDescription": "Notifier après chaque tour d'agent terminé.",
   "notificationEventUpdateAvailable": "Mise à jour Kandev disponible",

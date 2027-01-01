@@ -298,6 +298,8 @@
   "notificationPermissionTitle": "エージェントが許可を求めています",
   "notificationSessionFailedBody": "エージェントセッションがエラーで終了しました。",
   "notificationSessionFailedTitle": "エージェントセッションが失敗",
+  "notificationAgentStoppedBody": "エージェントが作業を停止しました。",
+  "notificationAgentStoppedTitle": "エージェントが作業を停止",
   "notificationTurnFinishedBody": "エージェントのターン終了。",
   "notificationTurnFinishedTitle": "エージェントのターン終了",
   "notInstalled": "未インストール",

@@ -294,6 +294,8 @@
   "notificationPermissionTitle": "智能体需要权限",
   "notificationSessionFailedBody": "智能体会话因错误而结束。",
   "notificationSessionFailedTitle": "智能体会话失败",
+  "notificationAgentStoppedBody": "智能体已停止工作。",
+  "notificationAgentStoppedTitle": "智能体已停止工作",
   "notificationTurnFinishedBody": "智能体完成了一轮。",
   "notificationTurnFinishedTitle": "智能体本轮已完成",
   "notInstalled": "未安装",
