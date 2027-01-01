@@ -299,6 +299,8 @@
   "notificationPermissionTitle": "Agent needs permission",
   "notificationSessionFailedBody": "The agent session ended with an error.",
   "notificationSessionFailedTitle": "Agent session failed",
+  "notificationAgentStoppedBody": "The agent stopped working.",
+  "notificationAgentStoppedTitle": "Agent stopped working",
   "notificationTurnFinishedBody": "The agent finished a turn.",
   "notificationTurnFinishedTitle": "Agent turn finished",
   "notInstalled": "Not installed",

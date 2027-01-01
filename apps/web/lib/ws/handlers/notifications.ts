@@ -1,6 +1,7 @@
 import type { StoreApi } from "zustand";
 import {
   NOTIFICATION_EVENT_OFFICE_INBOX_ITEM,
+  NOTIFICATION_EVENT_SESSION_AGENT_STOPPED,
   NOTIFICATION_EVENT_SESSION_CLARIFICATION_REQUESTED,
   NOTIFICATION_EVENT_SESSION_FAILED,
   NOTIFICATION_EVENT_SESSION_PERMISSION_REQUESTED,
@@ -42,6 +43,7 @@ type NotificationPayload = TaskSessionNotificationPayload | OfficeInboxItemNotif
 function isSemanticSessionNotification(eventType: string): boolean {
   return (
     eventType === NOTIFICATION_EVENT_SESSION_TURN_FINISHED ||
+    eventType === NOTIFICATION_EVENT_SESSION_AGENT_STOPPED ||
     eventType === NOTIFICATION_EVENT_SESSION_CLARIFICATION_REQUESTED ||
     eventType === NOTIFICATION_EVENT_SESSION_PERMISSION_REQUESTED ||
     eventType === NOTIFICATION_EVENT_SESSION_FAILED
@@ -136,6 +138,14 @@ export function registerNotificationsHandlers(store: StoreApi<AppState>): WsHand
       {
         titleKey: "common:notificationTurnFinishedTitle",
         bodyKey: "common:notificationTurnFinishedBody",
+      },
+    ),
+    [NOTIFICATION_EVENT_SESSION_AGENT_STOPPED]: registerNotificationHandler(
+      store,
+      NOTIFICATION_EVENT_SESSION_AGENT_STOPPED,
+      {
+        titleKey: "common:notificationAgentStoppedTitle",
+        bodyKey: "common:notificationAgentStoppedBody",
       },
     ),
     [NOTIFICATION_EVENT_SESSION_CLARIFICATION_REQUESTED]: registerNotificationHandler(

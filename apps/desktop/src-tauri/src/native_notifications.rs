@@ -73,9 +73,10 @@ impl NativeNotificationState {
 /// Event identities this bridge will display. Session-scoped events require
 /// a non-empty task_id (they're gated on task context); the update-available
 /// event has no task and must omit it.
-const SESSION_EVENT_PREFIXES: [&str; 4] = [
+const SESSION_EVENT_PREFIXES: [&str; 5] = [
     "session.failed:",
     "session.turn_finished:",
+    "session.agent_stopped:",
     "session.clarification_requested:",
     "session.permission_requested:",
 ];
@@ -242,6 +243,7 @@ mod tests {
             "session.clarification_requested:request-1",
             "session.failed:session-1",
             "session.permission_requested:request-1",
+            "session.agent_stopped:turn-1",
         ] {
             assert_eq!(validate_request(&request(event_id, "task-1")), Ok(()));
         }

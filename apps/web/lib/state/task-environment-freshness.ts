@@ -136,6 +136,7 @@ function setLoading(owner: FreshnessOwner, identity: string): void {
     environment: sameIdentity ? previous.environment : true,
     recorded: sameIdentity && previous.recorded,
     untracked: sameIdentity && previous.untracked,
+    ...(sameIdentity && previous.reloadable ? { reloadable: true } : {}),
     keys: sameIdentity ? previous.keys : [],
     identity,
     lastKnownPending,

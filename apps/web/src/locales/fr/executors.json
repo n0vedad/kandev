@@ -1001,5 +1001,11 @@
   "prepareScriptRowCustom": "Script personnalisé. S’exécute avant le démarrage de l’agent.",
   "cleanupScriptRowCustom": "Script personnalisé. S’exécute après la fin de la session.",
   "prepareScriptRowUnset": "Non défini. S’exécute avant le démarrage de l’agent.",
-  "cleanupScriptRowUnset": "Non défini. S’exécute après la fin de la session."
+  "cleanupScriptRowUnset": "Non défini. S’exécute après la fin de la session.",
+  "devcontainerTitle": "Utiliser le conteneur de développement du dépôt",
+  "devcontainerDescription": "Construire le conteneur de la tâche à partir du fichier devcontainer.json du dépôt au lieu de l'image Docker de ce profil.",
+  "devcontainerNote": "La configuration est lue depuis la branche de base de la tâche. Les réglages que Kandev ne peut pas appliquer, comme le mode privilégié, les montages de l'hôte, un autre utilisateur, Docker Compose ou les features, empêchent la tâche de démarrer. S'applique aux nouveaux conteneurs.",
+  "devcontainerRebuild": "Reconstruire l'image",
+  "devcontainerRebuildHint": "Ignore le cache de build et récupère les images de base plus récentes.",
+  "devcontainerRebuildPending": "Le prochain nouveau conteneur construira une nouvelle image. Enregistrez le profil pour appliquer."
 }

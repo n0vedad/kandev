@@ -420,6 +420,7 @@ function ExecutorSpecificSections({
           allowsUserNamespaces={form.isLocalDocker}
           allowUserNamespaces={form.allowUserNamespaces}
           onAllowUserNamespacesChange={form.setAllowUserNamespaces}
+          devcontainer={form}
           networks={form}
           storage={form}
         />

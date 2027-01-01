@@ -543,6 +543,8 @@
   "notificationEventOfficeInboxItem": "Office受信トレイ項目",
   "notificationEventOfficeInboxItemDescription": "新しい受信トレイ項目で対応必要なとき通知。",
   "notificationEventToggle": "{{name}} の {{event}}",
+  "notificationEventAgentStopped": "エージェントが作業を停止",
+  "notificationEventAgentStoppedDescription": "エージェントが停止し、実行中のバックグラウンドジョブがないとき、または実行中のジョブが待機時間を超えたときに一度だけ通知します。",
   "notificationEventTurnFinished": "エージェントのターン完了",
   "notificationEventTurnFinishedDescription": "各エージェントターン完了後に通知。",
   "notificationEventUpdateAvailable": "Kandev 更新あり",

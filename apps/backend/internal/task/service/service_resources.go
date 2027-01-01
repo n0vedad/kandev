@@ -2049,6 +2049,14 @@ var ErrKubernetesAdminRequired = errors.New("administrator identity required for
 // member operation.
 var ErrRemoteDockerAdminRequired = errors.New("administrator identity required for remote Docker settings")
 
+// devcontainerLocked reports whether the caller may not turn on the profile
+// option that builds images from repositories. The executor's type does not
+// matter, because it can change later.
+func (s *Service) devcontainerLocked(ctx context.Context) bool {
+	identity, ok := authn.IdentityFromContext(s.withExecutorCaller(ctx))
+	return !ok || !identity.IsAdmin()
+}
+
 func requireKubernetesAdmin(ctx context.Context) error {
 	identity, ok := authn.IdentityFromContext(ctx)
 	if !ok || !identity.IsAdmin() {
@@ -2445,6 +2453,11 @@ func (s *Service) CreateExecutorProfile(ctx context.Context, req *CreateExecutor
 	if err := s.requireExecutorTypeAdmin(ctx, executor.Type); err != nil {
 		return nil, err
 	}
+	if s.devcontainerLocked(ctx) {
+		if err := models.CheckDevcontainerLocked(req.Config, nil); err != nil {
+			return nil, err
+		}
+	}
 	if err := validateOfflineBudgetConfig(req.Config); err != nil {
 		return nil, err
 	}
@@ -2535,6 +2548,7 @@ func (s *Service) UpdateExecutorProfile(ctx context.Context, id string, req *Upd
 		profile.ConfigOmitted = true
 		return s.saveExecutorProfileOwnership(ctx, profile, req)
 	}
+	profile.DevcontainerLocked = s.devcontainerLocked(ctx)
 	if req.Config != nil {
 		if err := validateOfflineBudgetConfig(req.Config); err != nil {
 			return nil, err

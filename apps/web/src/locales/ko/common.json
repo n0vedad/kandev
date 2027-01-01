@@ -298,6 +298,8 @@
   "notificationPermissionTitle": "에이전트가 권한을 요청합니다",
   "notificationSessionFailedBody": "에이전트 세션이 오류로 종료되었습니다.",
   "notificationSessionFailedTitle": "에이전트 세션 실패",
+  "notificationAgentStoppedBody": "에이전트가 작업을 중지했습니다.",
+  "notificationAgentStoppedTitle": "에이전트 작업 중지됨",
   "notificationTurnFinishedBody": "에이전트가 턴을 마쳤습니다.",
   "notificationTurnFinishedTitle": "에이전트 턴 완료",
   "notInstalled": "설치되지 않음",

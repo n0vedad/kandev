@@ -7,6 +7,7 @@ import { Checkbox } from "@kandev/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@kandev/ui/tooltip";
 import {
   NOTIFICATION_EVENT_OFFICE_INBOX_ITEM,
+  NOTIFICATION_EVENT_SESSION_AGENT_STOPPED,
   NOTIFICATION_EVENT_SESSION_CLARIFICATION_REQUESTED,
   NOTIFICATION_EVENT_SESSION_FAILED,
   NOTIFICATION_EVENT_SESSION_PERMISSION_REQUESTED,
@@ -36,6 +37,10 @@ const EVENT_MESSAGE_KEYS: Record<string, { title: string; description: string }>
   [NOTIFICATION_EVENT_SESSION_TURN_FINISHED]: {
     title: "settings:notificationEventTurnFinished",
     description: "settings:notificationEventTurnFinishedDescription",
+  },
+  [NOTIFICATION_EVENT_SESSION_AGENT_STOPPED]: {
+    title: "settings:notificationEventAgentStopped",
+    description: "settings:notificationEventAgentStoppedDescription",
   },
   [NOTIFICATION_EVENT_SESSION_CLARIFICATION_REQUESTED]: {
     title: "settings:notificationEventClarificationRequested",

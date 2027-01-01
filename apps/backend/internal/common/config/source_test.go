@@ -259,6 +259,30 @@ func TestWebhookPrivateNetworkSettingUsesYAMLAndEnvironmentPrecedence(t *testing
 	}
 }
 
+func TestAgentStoppedMaxWaitUsesYAMLAndEnvironmentPrecedence(t *testing.T) {
+	const envVar = "KANDEV_NOTIFICATION_AGENT_STOPPED_MAX_WAIT"
+	t.Setenv(envVar, "")
+	dir := t.TempDir()
+	expect := func(want time.Duration) {
+		t.Helper()
+		cfg, err := LoadWithPath(dir)
+		if err != nil {
+			t.Fatalf("LoadWithPath: %v", err)
+		}
+		if got := cfg.Notifications.AgentStoppedMaxWait; got != want {
+			t.Fatalf("agentStoppedMaxWait = %v, want %v", got, want)
+		}
+	}
+	expect(time.Hour)
+	configFile := filepath.Join(dir, "config.yaml")
+	if err := os.WriteFile(configFile, []byte("notifications:\n  agentStoppedMaxWait: 90m\n"), 0o600); err != nil {
+		t.Fatalf("write config: %v", err)
+	}
+	expect(90 * time.Minute)
+	t.Setenv(envVar, "3h")
+	expect(3 * time.Hour)
+}
+
 func TestEmptyCredentialsEnvironmentClearsYAML(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "config.yaml"), []byte("credentials:\n  file: /run/secrets/credentials\n"), 0o600); err != nil {

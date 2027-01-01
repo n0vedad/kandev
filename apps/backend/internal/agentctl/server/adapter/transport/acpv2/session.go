@@ -195,7 +195,7 @@ func (a *Adapter) commitAttachment(
 		a.projectSettings(options, policy, map[string]any{streams.ConfigOptionsSourceKey: streams.ConfigOptionsSourceSessionSetup}, batch)
 		a.projectCommands(commands, batch)
 		if usage := a.state.usage[session]; usage != nil && usage.observed {
-			a.emitUsageMeasurement(&a.state, session, batch)
+			a.emitUsageMeasurement(&a.state, session, batch, nil)
 		}
 		if resume && a.cfg.AgentBackgroundWorkEnabled && a.cfg.AgentID == codexACPAgentID {
 			a.projectReplayShellExits(batch)

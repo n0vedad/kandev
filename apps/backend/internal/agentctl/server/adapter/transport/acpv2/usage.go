@@ -9,8 +9,10 @@ import (
 	"math/big"
 	"strconv"
 	"strings"
+	"time"
 
 	wire "github.com/coder/acp-go-sdk/experimental/v2"
+	"github.com/kandev/kandev/internal/agentctl/server/adapter/transport/shared"
 	"github.com/kandev/kandev/internal/agentctl/types/streams"
 )
 
@@ -114,8 +116,9 @@ func (a *Adapter) projectUsage(update *wire.UsageUpdate, batch *eventBatch) {
 	if a.genuinelyIdleForUsageLocked() {
 		a.raiseCostBaselineLocked(a.state.usage[a.session])
 	}
-	if countChanged {
-		a.emitUsageMeasurement(&a.state, a.session, batch)
+	limits := shared.ClaudeAccountLimits(wireToolMetaMap(update.Meta), time.Now())
+	if countChanged || limits != nil {
+		a.emitUsageMeasurement(&a.state, a.session, batch, limits)
 	}
 }
 
@@ -144,7 +147,7 @@ func (a *Adapter) genuinelyIdleForUsageLocked() bool {
 	return !a.state.unsolicitedRunning && !a.state.unsolicitedActivity && !a.state.unsolicitedOtherActivity
 }
 
-func (a *Adapter) emitUsageMeasurement(state *projection, session wire.SessionID, batch *eventBatch) {
+func (a *Adapter) emitUsageMeasurement(state *projection, session wire.SessionID, batch *eventBatch, limits *streams.AccountLimits) {
 	if state == nil || batch == nil {
 		return
 	}
@@ -160,6 +163,7 @@ func (a *Adapter) emitUsageMeasurement(state *projection, session wire.SessionID
 		Type:               streams.EventTypeContextWindow,
 		SessionID:          string(session),
 		ContextWindowState: stateName,
+		AccountLimits:      limits,
 	}
 	switch stateName {
 	case streams.ContextWindowStateKnown:

@@ -115,6 +115,7 @@ the network at the deployment layer. See [Security and trust](security.md).
 | YAML key | Environment variable | Default | Current behavior |
 | --- | --- | --- | --- |
 | `notifications.webhookAllowPrivateNetworks` | `KANDEV_WEBHOOK_ALLOW_PRIVATE_NETWORKS` | `false` | Allows webhook providers to send to private or local destinations. This setting applies to the backend process. Keep it disabled unless the destination needs it. Restart the backend after a change. |
+| `notifications.agentStoppedMaxWait` | `KANDEV_NOTIFICATION_AGENT_STOPPED_MAX_WAIT` | `1h` | Positive Go duration. **Agent stopped working** waits this long after the last turn while a background job is still open. Without an open job, the notification follows about 30 seconds after the turn. |
 
 ### Database
 
@@ -557,6 +558,7 @@ server:
 
 notifications:
   webhookAllowPrivateNetworks: false
+  agentStoppedMaxWait: "1h"
 
 database:
   driver: "sqlite"

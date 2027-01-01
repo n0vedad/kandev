@@ -8,6 +8,7 @@ import {
 } from "@/components/settings/kubernetes-config";
 import { getExecutorProfileRuntimeFlags } from "@/components/settings/profile-edit/serialize-executor-config";
 import { parseSpriteResources } from "@/components/settings/profile-edit/sprite-resources";
+import { useDevcontainerFormState } from "@/components/settings/profile-edit/use-devcontainer-form-state";
 import type { Executor, ExecutorProfile } from "@/lib/types/http";
 
 export function useProfileRuntimeFormState(executor: Executor, profile: ExecutorProfile) {
@@ -25,6 +26,7 @@ export function useProfileRuntimeFormState(executor: Executor, profile: Executor
   const [spriteResources, setSpriteResources] = useState(() =>
     parseSpriteResources(profile.config),
   );
+  const { resetDevcontainer, ...devcontainer } = useDevcontainerFormState(profile.config);
 
   const resetRuntime = useCallback(() => {
     setDockerfile(profile.config?.dockerfile ?? "");
@@ -33,9 +35,11 @@ export function useProfileRuntimeFormState(executor: Executor, profile: Executor
     setSshReclaimTaskDir(isSSHReclaimEnabled(profile.config));
     setKubernetesProfile(parseKubernetesProfileConfig(profile.config));
     setSpriteResources(parseSpriteResources(profile.config));
-  }, [profile.config]);
+    resetDevcontainer();
+  }, [profile.config, resetDevcontainer]);
 
   return {
+    ...devcontainer,
     dockerfile,
     setDockerfile,
     imageTag,

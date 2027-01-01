@@ -95,6 +95,7 @@ func auditedStartupEnvironmentInventory() []auditedStartupEnvironment {
 		{envVar: "KANDEV_WEB_TITLE_PREFIX", class: "catalog"},
 		{envVar: "KANDEV_TRUSTED_PROXIES", class: "catalog"},
 		{envVar: "KANDEV_WEBHOOK_ALLOW_PRIVATE_NETWORKS", class: "catalog"},
+		{envVar: "KANDEV_NOTIFICATION_AGENT_STOPPED_MAX_WAIT", class: "catalog"},
 		{envVar: "KANDEV_DATABASE_DRIVER", class: "catalog"},
 		{envVar: "KANDEV_DATABASE_PATH", class: "catalog"},
 		{envVar: "KANDEV_DATABASE_HOST", class: "catalog"},

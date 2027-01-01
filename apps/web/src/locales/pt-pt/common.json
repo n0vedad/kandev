@@ -295,6 +295,8 @@
   "notificationPermissionTitle": "O agente precisa de permissão",
   "notificationSessionFailedBody": "A sessão do agente terminou com um erro.",
   "notificationSessionFailedTitle": "A sessão do agente falhou",
+  "notificationAgentStoppedBody": "O agente parou de trabalhar.",
+  "notificationAgentStoppedTitle": "O agente parou de trabalhar",
   "notificationTurnFinishedBody": "O agente terminou um turno.",
   "notificationTurnFinishedTitle": "Turno do agente concluído",
   "notInstalled": "Não instalado",

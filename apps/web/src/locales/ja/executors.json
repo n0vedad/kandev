@@ -988,5 +988,11 @@
   "prepareScriptRowCustom": "カスタムスクリプト。エージェントの起動前に実行されます。",
   "cleanupScriptRowCustom": "カスタムスクリプト。セッション終了後に実行されます。",
   "prepareScriptRowUnset": "未設定。エージェントの起動前に実行されます。",
-  "cleanupScriptRowUnset": "未設定。セッション終了後に実行されます。"
+  "cleanupScriptRowUnset": "未設定。セッション終了後に実行されます。",
+  "devcontainerTitle": "リポジトリの開発コンテナを使用",
+  "devcontainerDescription": "このプロファイルの Docker イメージの代わりに、リポジトリの devcontainer.json からタスクコンテナをビルドします。",
+  "devcontainerNote": "設定はタスクのベースブランチから読み取られます。特権モード、ホストのマウント、別のユーザー、Docker Compose、features など、Kandev が適用できない設定があるとタスクは開始されません。新しく作成されるコンテナに適用されます。",
+  "devcontainerRebuild": "イメージを再ビルド",
+  "devcontainerRebuildHint": "ビルドキャッシュを使わず、新しいベースイメージを取得します。",
+  "devcontainerRebuildPending": "次に作成されるコンテナで新しいイメージをビルドします。適用するにはプロファイルを保存してください。"
 }

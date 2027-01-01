@@ -91,6 +91,27 @@ func (record LaunchRecord) AsDifferencesOnly() LaunchRecord {
 	return record
 }
 
+// AfterRestart returns the record of an agent process that received current on
+// top of the environment this record describes. Both records must use the same
+// salt. A key that current no longer defines can still be set there, so it stays
+// recorded and the result never verifies a match.
+func (record LaunchRecord) AfterRestart(current LaunchRecord) LaunchRecord {
+	unverified := record.DifferencesOnly
+	for key, digest := range record.Keys {
+		_, delivered := current.Keys[key]
+		if delivered {
+			continue
+		}
+		current.Keys[key] = digest
+		current.Definitions[key] = record.Definitions[key]
+		unverified = true
+	}
+	if unverified {
+		return current.AsDifferencesOnly()
+	}
+	return current
+}
+
 // Valid reports whether the record has the versioned identity and digest
 // material required for a trustworthy freshness comparison.
 func (record LaunchRecord) Valid() bool {
@@ -177,11 +198,23 @@ func NewLaunchRecordWithSlots(
 	slots SlotResolutions,
 	policy *ProviderPolicy,
 ) (LaunchRecord, error) {
-	definitions = SelectSources(definitions, policy).Definitions
 	salt := make([]byte, launchRecordSaltBytes)
 	if _, err := rand.Read(salt); err != nil {
 		return LaunchRecord{}, fmt.Errorf("generate launch record salt: %w", err)
 	}
+	return NewLaunchRecordWithSalt(definitions, revision, slots, policy, salt)
+}
+
+// NewLaunchRecordWithSalt fingerprints definitions with the salt of an earlier
+// record, so their digests can be combined.
+func NewLaunchRecordWithSalt(
+	definitions []Definition,
+	revision RevisionFunc,
+	slots SlotResolutions,
+	policy *ProviderPolicy,
+	salt []byte,
+) (LaunchRecord, error) {
+	definitions = SelectSources(definitions, policy).Definitions
 	keys, ok := fingerprintDefinitions(definitions, revision, slots, salt, true)
 	if !ok {
 		return LaunchRecord{}, fmt.Errorf("workspace slot fingerprint evidence is incomplete")

@@ -458,6 +458,13 @@ func projectSSHLaunchBinding(req *LaunchRequest, metadata map[string]interface{}
 	return true
 }
 
+func primaryComparisonTarget(req *LaunchRequest) *models.ComparisonTarget {
+	if specs := req.RepoSpecs(); len(specs) > 0 {
+		return specs[0].ComparisonTarget
+	}
+	return nil
+}
+
 func applyTrustedRepositoryContextToMetadata(metadata map[string]interface{}, req *LaunchRequest) {
 	delete(metadata, MetadataKeyRepositoryConfigured)
 	delete(metadata, MetadataKeyRepositoryPath)
@@ -1829,6 +1836,8 @@ func (m *Manager) launchBuildExecutorRequest(ctx context.Context, executionID st
 		TaskEnvironmentID:                reqWithWorktree.TaskEnvironmentID,
 		WorkspaceID:                      reqWithWorktree.WorkspaceID,
 		RepositoryIDs:                    repositoryIDsFromLaunch(reqWithWorktree),
+		RefreshManagedClone:              reqWithWorktree.RefreshManagedClone,
+		PrimaryComparisonTarget:          primaryComparisonTarget(reqWithWorktree),
 		WorkspaceReuseRequired:           reqWithWorktree.WorkspaceReuseRequired,
 		generatedSSHBranchCandidate:      reqWithWorktree.generatedSSHBranchCandidate,
 		ForceContextContinuation:         reqWithWorktree.ForceContextContinuation,

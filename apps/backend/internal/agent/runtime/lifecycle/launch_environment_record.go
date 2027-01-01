@@ -40,7 +40,10 @@ type launchEnvironmentCapture struct {
 	directRevision  runtimeenv.RevisionFunc
 	policy          *runtimeenv.ProviderPolicy
 	slots           runtimeenv.SlotResolutions
-	incomplete      bool
+	// previous is the record of the environment a restarted container agent
+	// receives its values on top of.
+	previous   *runtimeenv.LaunchRecord
+	incomplete bool
 }
 
 // beginLaunchEnvironmentCapture collects the launch inputs and reads direct
@@ -56,6 +59,13 @@ func (m *Manager) beginLaunchEnvironmentCapture(
 	if m.launchEnvironmentStore == nil || !shouldCaptureLaunchEnvironmentRecord(req) || executionID == "" {
 		return nil
 	}
+	var previous *runtimeenv.LaunchRecord
+	if restartsAgentInContainer(req) {
+		previous = m.restartBaseline(ctx, req, policy)
+		if previous == nil {
+			return nil
+		}
+	}
 	definitions := append([]runtimeenv.Definition(nil), req.EnvironmentDefinitions...)
 	if profileInfo != nil {
 		appendProfileDefinitions(&definitions, profileInfo.EnvVars, runtimeenv.OriginAgentProfile)
@@ -70,8 +80,27 @@ func (m *Manager) beginLaunchEnvironmentCapture(
 		manager: m, sessionID: req.SessionID, executionID: executionID, environmentID: req.TaskEnvironmentID,
 		launchUserID: launchActorUserID(ctx), automationRunID: automationRunIDForLaunch(req),
 		definitions: definitions, directRevision: revision, policy: policy,
-		slots: runtimeenv.SlotResolutions{},
+		slots: runtimeenv.SlotResolutions{}, previous: previous,
 	}
+}
+
+// restartBaseline returns the record a restart in the same container builds on,
+// or nil when there is none that current values can be combined with.
+func (m *Manager) restartBaseline(
+	ctx context.Context,
+	req *LaunchRequest,
+	policy *runtimeenv.ProviderPolicy,
+) *runtimeenv.LaunchRecord {
+	record, err := m.readLaunchEnvironmentRecord(ctx, req.SessionID)
+	if err != nil {
+		m.logLaunchEnvironmentRecordFailure(req.SessionID, "read")
+		return nil
+	}
+	if record == nil || record.ExecutionID != req.PreviousExecutionID ||
+		record.EnvironmentID != req.TaskEnvironmentID || !record.ProviderPolicy.Equal(policy) {
+		return nil
+	}
+	return record
 }
 
 // recordSlot records one effective slot delivery. Incomplete or inconsistent
@@ -107,7 +136,7 @@ func (c *launchEnvironmentCapture) finalize() *runtimeenv.LaunchRecord {
 		c.manager.logLaunchEnvironmentRecordFailure(c.sessionID, "fingerprint")
 		return nil
 	}
-	record, err := runtimeenv.NewLaunchRecordWithSlots(c.definitions, c.directRevision, slots, c.policy)
+	record, err := c.fingerprint(slots)
 	if err != nil {
 		c.manager.logLaunchEnvironmentRecordFailure(c.sessionID, "fingerprint")
 		return nil
@@ -117,6 +146,17 @@ func (c *launchEnvironmentCapture) finalize() *runtimeenv.LaunchRecord {
 	record.LaunchUserID = c.launchUserID
 	record.AutomationRunID = c.automationRunID
 	return &record
+}
+
+func (c *launchEnvironmentCapture) fingerprint(slots runtimeenv.SlotResolutions) (runtimeenv.LaunchRecord, error) {
+	if c.previous == nil {
+		return runtimeenv.NewLaunchRecordWithSlots(c.definitions, c.directRevision, slots, c.policy)
+	}
+	current, err := runtimeenv.NewLaunchRecordWithSalt(c.definitions, c.directRevision, slots, c.policy, c.previous.Salt)
+	if err != nil {
+		return runtimeenv.LaunchRecord{}, err
+	}
+	return c.previous.AfterRestart(current), nil
 }
 
 func (c *launchEnvironmentCapture) discard() {
@@ -151,7 +191,27 @@ func shouldCaptureLaunchEnvironmentRecord(req *LaunchRequest) bool {
 	if req == nil || req.SessionID == "" || req.TaskEnvironmentID == "" {
 		return false
 	}
-	return deliversCompleteEnvironment(req) || req.ExecutorType == string(models.ExecutorTypeKubernetes)
+	return deliversCompleteEnvironment(req) || req.ExecutorType == string(models.ExecutorTypeKubernetes) ||
+		restartsAgentInContainer(req)
+}
+
+// restartsAgentInContainer reports a resume that keeps the task container. A
+// new agent process there receives current values. Whether the resume starts one
+// or reattaches is known only after the executor runs.
+func restartsAgentInContainer(req *LaunchRequest) bool {
+	return !deliversCompleteEnvironment(req) && req.PreviousExecutionID != "" &&
+		ReloadsEnvironmentOnRestart(req.ExecutorType)
+}
+
+// ReloadsEnvironmentOnRestart reports whether restarting the agent delivers and
+// records current environment values without replacing the task environment.
+func ReloadsEnvironmentOnRestart(executorType string) bool {
+	switch models.ExecutorType(executorType) {
+	case models.ExecutorTypeLocalDocker, models.ExecutorTypeRemoteDocker:
+		return true
+	default:
+		return false
+	}
 }
 
 // deliversCompleteEnvironment reports a fresh launch, or a resume into an
@@ -219,11 +279,12 @@ func (m *Manager) persistLaunchEnvironmentRecord(
 }
 
 // recordLaunchEnvironment stores what the registered launch received: its own
-// record when it delivered a complete environment, otherwise the baseline of
-// the execution it resumes.
+// record when it delivered a complete environment or started a new agent in the
+// kept container, otherwise the baseline of the execution it resumes.
 func (m *Manager) recordLaunchEnvironment(ctx context.Context, execution *AgentExecution, req *LaunchRequest) {
-	complete := deliversCompleteEnvironment(req) || execution.provisionedEnvironment
-	if complete && req.launchEnvironmentRecord != nil {
+	delivered := deliversCompleteEnvironment(req) || execution.provisionedEnvironment ||
+		(restartsAgentInContainer(req) && execution.startupDispositionSnapshot() != AgentStartupReattachedExisting)
+	if delivered && req.launchEnvironmentRecord != nil {
 		m.persistLaunchEnvironmentRecord(ctx, execution, req.launchEnvironmentRecord)
 		return
 	}

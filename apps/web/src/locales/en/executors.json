@@ -988,5 +988,11 @@
   "prepareScriptRowCustom": "Custom script. Runs before the agent starts.",
   "cleanupScriptRowCustom": "Custom script. Runs after the session ends.",
   "prepareScriptRowUnset": "Not set. Runs before the agent starts.",
-  "cleanupScriptRowUnset": "Not set. Runs after the session ends."
+  "cleanupScriptRowUnset": "Not set. Runs after the session ends.",
+  "devcontainerTitle": "Use the repository's development container",
+  "devcontainerDescription": "Build the task container from the repository's devcontainer.json instead of the Docker image of this profile.",
+  "devcontainerNote": "The configuration is read from the task's base branch. Settings Kandev cannot apply, such as privileged mode, host mounts, another user, Docker Compose or features, stop the task from starting. Applies to newly created containers.",
+  "devcontainerRebuild": "Rebuild image",
+  "devcontainerRebuildHint": "Ignores the build cache and pulls newer base images.",
+  "devcontainerRebuildPending": "The next new container builds a fresh image. Save the profile to apply."
 }

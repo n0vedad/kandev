@@ -2,6 +2,7 @@ package environment
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -30,4 +31,25 @@ func TestPreferAgentProviderLiterals(t *testing.T) {
 	_, _, err = Resolve(context.Background(), PreferAgentProviderLiterals(conflict, keys),
 		func(context.Context, Definition) (string, error) { return "value", nil })
 	require.Error(t, err)
+}
+
+func TestProviderPolicyEqualsItsStoredForm(t *testing.T) {
+	for _, keys := range [][]string{{}, {"KEY_A"}} {
+		policy := &ProviderPolicy{Mode: ProviderPolicyAgentLiteralsFirst, Keys: keys}
+		encoded, err := json.Marshal(policy)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var stored ProviderPolicy
+		err = json.Unmarshal(encoded, &stored)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !stored.Equal(policy) {
+			t.Fatalf("stored policy %+v differs from %+v", stored, *policy)
+		}
+		if stored.Equal(nil) || stored.Equal(&ProviderPolicy{Mode: policy.Mode, Keys: []string{"KEY_B"}}) {
+			t.Fatalf("policy %+v equals a different one", stored)
+		}
+	}
 }

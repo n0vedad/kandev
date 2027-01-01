@@ -22,6 +22,7 @@ import (
 
 const (
 	EventTaskSessionTurnFinished       = "session.turn_finished"
+	EventTaskSessionAgentStopped       = "session.agent_stopped"
 	EventTaskSessionClarificationAsked = "session.clarification_requested"
 	EventTaskSessionPermissionAsked    = "session.permission_requested"
 	EventTaskSessionFailed             = "session.failed"
@@ -107,6 +108,7 @@ func (s *Service) AppriseAvailable() bool {
 func (s *Service) AvailableEvents() []string {
 	return []string{
 		EventTaskSessionTurnFinished,
+		EventTaskSessionAgentStopped,
 		EventTaskSessionClarificationAsked,
 		EventTaskSessionPermissionAsked,
 		EventTaskSessionFailed,
@@ -591,6 +593,9 @@ func (s *Service) buildSemanticMessage(ctx context.Context, taskID, eventType st
 		}
 		return "Agent turn failed", fmt.Sprintf("The agent stopped with an error on %q. You can resume the session.", taskTitle)
 	}
+	if eventType == EventTaskSessionAgentStopped {
+		return agentStoppedMessage(taskTitle, payload[payloadBackgroundWork] == payloadBackgroundWorkRunning)
+	}
 	return semanticMessageCopy(eventType, taskTitle)
 }
 
@@ -721,6 +726,7 @@ func (s *Service) validateProvider(providerType models.ProviderType, config map[
 func (s *Service) validateEvents(events []string) error {
 	allowed := map[string]struct{}{
 		EventTaskSessionTurnFinished:       {},
+		EventTaskSessionAgentStopped:       {},
 		EventTaskSessionClarificationAsked: {},
 		EventTaskSessionPermissionAsked:    {},
 		EventTaskSessionFailed:             {},

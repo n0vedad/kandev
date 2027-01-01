@@ -78,6 +78,7 @@ type configSelection struct {
 var yamlOnlyStartupKeys = map[string]struct{}{
 	"server.trustedProxies":                     {},
 	"notifications.webhookAllowPrivateNetworks": {},
+	"notifications.agentStoppedMaxWait":         {},
 	"notifications.webPushSubject":              {},
 	"notifications.webPushAllowedHosts":         {},
 	"tasks.preparationTimeout":                  {},
@@ -338,6 +339,7 @@ func applyStartupDefaults(cfg *Config, yamlKeys map[string]bool, profileDefaults
 	if !yamlKeys["server.trustedProxies"] {
 		cfg.Server.TrustedProxies = nil
 	}
+	setDefaultDuration("notifications.agentStoppedMaxWait", &cfg.Notifications.AgentStoppedMaxWait, time.Hour)
 	setDefaultDuration("tasks.preparationTimeout", &cfg.Tasks.PreparationTimeout, 10*time.Minute)
 	setDefaultDuration("tasks.stallDetectionThreshold", &cfg.Tasks.StallDetectionThreshold, 2*time.Hour)
 	setDefaultDuration("tasks.deliveryRetention.payloadGrace", &cfg.Tasks.DeliveryRetention.PayloadGrace, time.Hour)
@@ -387,6 +389,7 @@ func applyStartupDefaults(cfg *Config, yamlKeys map[string]bool, profileDefaults
 func applyStartupEnvironment(cfg *Config, envSnapshot map[string]string, sources map[string]SettingSource) {
 	applyTrustedProxiesEnv(cfg, envSnapshot, sources)
 	applyBoolEnv("notifications.webhookAllowPrivateNetworks", &cfg.Notifications.WebhookAllowPrivateNetworks, false, envSnapshot, sources)
+	applyDurationEnv("notifications.agentStoppedMaxWait", &cfg.Notifications.AgentStoppedMaxWait, time.Hour, envSnapshot, sources)
 	applyDurationEnv("tasks.preparationTimeout", &cfg.Tasks.PreparationTimeout, 10*time.Minute, envSnapshot, sources)
 	applyDurationEnv("tasks.stallDetectionThreshold", &cfg.Tasks.StallDetectionThreshold, 2*time.Hour, envSnapshot, sources)
 	applyStringEnvAllowEmpty("credentials.file", &cfg.Credentials.File, envSnapshot, sources)

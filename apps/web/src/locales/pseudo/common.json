@@ -299,6 +299,8 @@
   "notificationPermissionTitle": "Àĝēńţ ńēēďś ƥēŕḿĩśśĩōń",
   "notificationSessionFailedBody": "Ţĥē àĝēńţ śēśśĩōń ēńďēď ŵĩţĥ àń ēŕŕōŕ.",
   "notificationSessionFailedTitle": "Àĝēńţ śēśśĩōń ƒàĩĺēď",
+  "notificationAgentStoppedBody": "Ţĥē àĝēńţ śţōƥƥēď ŵōŕķĩńĝ.",
+  "notificationAgentStoppedTitle": "Àĝēńţ śţōƥƥēď ŵōŕķĩńĝ",
   "notificationTurnFinishedBody": "Ţĥē àĝēńţ ƒĩńĩśĥēď à ţũŕń.",
   "notificationTurnFinishedTitle": "Àĝēńţ ţũŕń ƒĩńĩśĥēď",
   "notInstalled": "Ńōţ ĩńśţàĺĺēď",

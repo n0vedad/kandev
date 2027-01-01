@@ -7,6 +7,11 @@ import { ComposerStatusNotices } from "./composer-status-notices";
 
 const dockview = vi.hoisted(() => ({ addEnvironmentPanel: vi.fn() }));
 const recovery = vi.hoisted(() => ({ handleRecover: vi.fn(async () => true) }));
+const sessionRestart = vi.hoisted(() => ({ restart: vi.fn() }));
+
+vi.mock("@/hooks/domains/session/use-session-restart", () => ({
+  useSessionRestart: () => ({ restart: sessionRestart.restart, isRestarting: false }),
+}));
 
 vi.mock("@/lib/state/dockview-store", () => ({
   useDockviewStore: (selector: (state: { addEnvironmentPanel: () => void }) => unknown) =>
@@ -68,6 +73,7 @@ function renderNotice(
                 task_id: "task-1",
                 state: "running",
                 task_environment_id: "environment-1",
+                ...sessionOverride,
               },
             },
           },
@@ -122,6 +128,68 @@ describe("ComposerStatusNotices environment freshness", () => {
     expect(warning.textContent).toContain("You changed environment settings");
     fireEvent.click(screen.getByTestId("env-chat-warning-dismiss"));
     expect(screen.queryByTestId(WARNING_TEST_ID)).toBeNull();
+  });
+});
+
+describe("ComposerStatusNotices environment reload", () => {
+  const RELOADABLE = { ...VERIFIED_PENDING, reloadable: true };
+  const RELOAD_TEST_ID = "env-chat-warning-reload";
+  const IDLE = { state: "WAITING_FOR_INPUT" };
+
+  it("restarts an idle agent on request", () => {
+    sessionRestart.restart.mockResolvedValue(true);
+    renderNotice(IDLE, RELOADABLE);
+
+    expect(screen.getByTestId(WARNING_TEST_ID).textContent).toContain("still uses old");
+    expect(sessionRestart.restart).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId(RELOAD_TEST_ID));
+    expect(sessionRestart.restart).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { state: "RUNNING" },
+    { ...IDLE, pending_action: "permission" },
+    { ...IDLE, foreground_activity: "background" },
+    { ...IDLE, parked_on_background_work: true },
+  ])("does not interrupt work: %o", (session) => {
+    renderNotice(session, RELOADABLE);
+    expect((screen.getByTestId(RELOAD_TEST_ID) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it.each([
+    ["the executor cannot reload", VERIFIED_PENDING],
+    ["only removed keys differ", { ...RELOADABLE, keys: [{ key: "OLD", change: "removed" }] }],
+  ])("is not offered when %s", (_reason, freshness) => {
+    renderNotice(IDLE, freshness);
+    expect(screen.getByTestId(WARNING_TEST_ID).textContent).toContain("needs a fresh environment");
+    expect(screen.queryByTestId(RELOAD_TEST_ID)).toBeNull();
+  });
+
+  it("keeps the notice unchanged while the comparison is repeated", () => {
+    renderNotice(IDLE, { ...RELOADABLE, status: "loading", lastKnownPending: true });
+    expect(screen.getByTestId(WARNING_TEST_ID).textContent).toContain("still uses old");
+    expect(screen.getByTestId(RELOAD_TEST_ID)).toBeTruthy();
+  });
+
+  it("is not offered while the connection to the agent is not verified", () => {
+    const recovery_summary = {
+      task_id: "task-1",
+      session_id: SESSION_ID,
+      generation: 1,
+      revision: 1,
+      workspace_lifetime: "resource",
+      output_recovery: "journaled",
+      offline_cancellation: "supported",
+      connection: "reconnecting",
+      history_integrity: "unverified",
+      turn_disposition: "unknown",
+      safe_action: "none",
+      stage: "verifying",
+      reason: "owner_mismatch",
+    };
+    renderNotice({ ...IDLE, recovery_summary }, RELOADABLE);
+    expect(screen.getByTestId(WARNING_TEST_ID)).toBeTruthy();
+    expect(screen.queryByTestId(RELOAD_TEST_ID)).toBeNull();
   });
 });
 

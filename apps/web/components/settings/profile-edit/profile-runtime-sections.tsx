@@ -6,6 +6,8 @@ import {
   DockerContainersCard,
   UserNamespacesCard,
 } from "@/components/settings/profile-edit/docker-sections";
+import { DevcontainerCard } from "@/components/settings/profile-edit/devcontainer-card";
+import type { useDevcontainerFormState } from "@/components/settings/profile-edit/use-devcontainer-form-state";
 import { DockerNetworkCard } from "@/components/settings/profile-edit/docker-network-card";
 import { DockerStorageLimitsCard } from "@/components/settings/profile-edit/docker-storage-limits-card";
 import type { AdditionalNetworkRow } from "@/components/settings/profile-edit/use-docker-networks-form-state";
@@ -22,6 +24,7 @@ type DockerSectionsProps = {
   allowsUserNamespaces: boolean;
   allowUserNamespaces: boolean;
   onAllowUserNamespacesChange: (v: boolean) => void;
+  devcontainer: Omit<ReturnType<typeof useDevcontainerFormState>, "resetDevcontainer">;
   networks: DockerNetworksFormSlice;
   storage: DockerStorageFormSlice;
 };
@@ -66,6 +69,7 @@ export function DockerSections({
   allowsUserNamespaces,
   allowUserNamespaces,
   onAllowUserNamespacesChange,
+  devcontainer,
   remoteExecutorId,
   networks,
   storage,
@@ -76,15 +80,26 @@ export function DockerSections({
     <>
       {showGeneral && (
         <>
-          <DockerfileBuildCard
-            dockerfile={dockerfile}
-            baselineDockerfile={profile.config?.dockerfile ?? ""}
-            onDockerfileChange={onDockerfileChange}
-            imageTag={imageTag}
-            baselineImageTag={profile.config?.image_tag ?? ""}
-            onImageTagChange={onImageTagChange}
-            remoteExecutorId={remoteExecutorId}
+          <DevcontainerCard
+            enabled={devcontainer.useDevcontainer}
+            baselineEnabled={profile.config?.devcontainer === "true"}
+            onChange={devcontainer.setUseDevcontainer}
+            rebuildRequested={
+              devcontainer.devcontainerRebuild !== (profile.config?.devcontainer_rebuild ?? "")
+            }
+            onRebuild={devcontainer.requestDevcontainerRebuild}
           />
+          {!devcontainer.useDevcontainer && (
+            <DockerfileBuildCard
+              dockerfile={dockerfile}
+              baselineDockerfile={profile.config?.dockerfile ?? ""}
+              onDockerfileChange={onDockerfileChange}
+              imageTag={imageTag}
+              baselineImageTag={profile.config?.image_tag ?? ""}
+              onImageTagChange={onImageTagChange}
+              remoteExecutorId={remoteExecutorId}
+            />
+          )}
           {allowsUserNamespaces && (
             <UserNamespacesCard
               enabled={allowUserNamespaces}

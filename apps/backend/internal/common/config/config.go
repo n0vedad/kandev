@@ -66,6 +66,9 @@ type NotificationsConfig struct {
 	WebPushSubject              string `mapstructure:"webPushSubject"`
 	WebPushAllowedHosts         string `mapstructure:"webPushAllowedHosts"`
 	WebhookAllowPrivateNetworks bool   `mapstructure:"webhookAllowPrivateNetworks"`
+	// AgentStoppedMaxWait limits how long an agent-stopped notification waits
+	// for open background jobs after the last turn.
+	AgentStoppedMaxWait time.Duration `mapstructure:"agentStoppedMaxWait"`
 }
 
 // TasksConfig contains task lifecycle startup limits.
@@ -759,6 +762,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("notifications.webPushSubject", "mailto:admin@localhost.invalid")
 	v.SetDefault("notifications.webPushAllowedHosts", "")
 	v.SetDefault("notifications.webhookAllowPrivateNetworks", false)
+	v.SetDefault("notifications.agentStoppedMaxWait", "1h")
 
 	// HomeDir default — empty means resolve from KANDEV_HOME_DIR env or ~/.kandev
 	v.SetDefault("homeDir", "")

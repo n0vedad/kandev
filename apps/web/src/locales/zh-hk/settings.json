@@ -546,6 +546,8 @@
   "notificationEventOfficeInboxItem": "辦公室收件箱項目",
   "notificationEventOfficeInboxItemDescription": "有新的收件箱項目需要你處理時通知。",
   "notificationEventToggle": "{{event}}（{{name}}）",
+  "notificationEventAgentStopped": "代理程式已停止工作",
+  "notificationEventAgentStoppedDescription": "當代理程式已停止且沒有背景作業在執行，或執行中的作業超過等待時間時，通知一次。",
   "notificationEventTurnFinished": "代理程式回合已完成",
   "notificationEventTurnFinishedDescription": "每個代理程式回合完成後通知。",
   "notificationEventUpdateAvailable": "Kandev 有可用更新",

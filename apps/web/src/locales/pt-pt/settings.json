@@ -533,6 +533,8 @@
   "notificationEventOfficeInboxItem": "Item da caixa de entrada do Office",
   "notificationEventOfficeInboxItemDescription": "Notificar quando um novo item da caixa de entrada precisar da sua atenção.",
   "notificationEventToggle": "{{event}} para {{name}}",
+  "notificationEventAgentStopped": "O agente parou de trabalhar",
+  "notificationEventAgentStoppedDescription": "Notificar uma vez quando o agente tiver parado e não houver nenhuma tarefa em segundo plano em execução, ou quando uma tarefa em execução exceder o tempo de espera.",
   "notificationEventTurnFinished": "Turno do agente concluído",
   "notificationEventTurnFinishedDescription": "Notificar após cada turno do agente concluído.",
   "notificationEventUpdateAvailable": "Atualização do Kandev disponível",

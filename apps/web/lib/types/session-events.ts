@@ -344,6 +344,7 @@ export type SessionBackendMessageMap = {
     "session.permission_requested",
     TaskSessionNotificationPayload
   >;
+  "session.agent_stopped": BackendMessage<"session.agent_stopped", TaskSessionNotificationPayload>;
   "session.failed": BackendMessage<"session.failed", TaskSessionNotificationPayload>;
   "session.agentctl_starting": BackendMessage<
     "session.agentctl_starting",
